@@ -1,0 +1,167 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "furryfrens",
+  "permissions": {
+    "redis": true,
+    "media": true,
+    "http": {
+      "enable": true,
+      "domains": [
+        "generativelanguage.googleapis.com",
+        "i.redd.it",
+        "preview.redd.it"
+      ]
+    },
+    "reddit": {
+      "enable": true,
+      "scope": "user"
+    }
+  },
+  "settings": {
+    "global": {
+      "geminiApiKey": {
+        "type": "string",
+        "label": "Google Gemini API Key",
+        "helpText": "Secret free-tier Gemini API key used server-side for pet detection.",
+        "isSecret": true
+      },
+      "geminiModel": {
+        "type": "string",
+        "label": "Gemini Vision Model",
+        "helpText": "Primary free-tier Gemini vision model used for pet detection.",
+        "defaultValue": "gemini-2.5-flash"
+      },
+      "geminiFallbackModel": {
+        "type": "string",
+        "label": "Gemini Fallback Model",
+        "helpText": "Free-tier Gemini model used when the primary model is overloaded. Same key, no extra cost.",
+        "defaultValue": "gemini-3.5-flash-lite"
+      }
+    },
+    "subreddit": {
+      "instructions": {
+        "type": "paragraph",
+        "label": "How to use FurryFrens (read first)",
+        "helpText": "A guide for mods. The app does not read this text.",
+        "defaultValue": "On install, FurryFrens pins a welcome announcement with instructions. To start a contest: open the mod menu (three-dot on the subreddit or any post) and choose [FurryFrens] Create a new contest, or open any contest post and use the Podium tab -> Launch a New Contest Post. Pick a title, theme, duration (1H-7D or Until admin closes it), and pin toggle.\n\nThe settings below control posting limits, who can launch contests, post flair, auto-pinning, and the community flag threshold."
+      },
+      "posting": {
+        "type": "group",
+        "label": "Posting & Entries",
+        "helpText": "Control how often community members can enter pets.",
+        "fields": {
+          "maxPetsPerUser": {
+            "type": "number",
+            "label": "Max pets per user per contest",
+            "helpText": "Between 1 and 50. Defaults to 5.",
+            "defaultValue": 5
+          },
+          "postCooldownMinutes": {
+            "type": "number",
+            "label": "Minutes between submissions",
+            "helpText": "0 disables the cooldown. Defaults to 0.",
+            "defaultValue": 0
+          }
+        }
+      },
+      "contest": {
+        "type": "group",
+        "label": "Contests & Posts",
+        "helpText": "Who can launch contests and how contest posts are styled and pinned.",
+        "fields": {
+          "contestCreation": {
+            "type": "select",
+            "label": "Who can launch contests",
+            "helpText": "Moderators only, or any logged-in community member.",
+            "options": [
+              {"label": "Moderators only", "value": "moderators"},
+              {"label": "Everyone", "value": "everyone"}
+            ],
+            "defaultValue": "moderators"
+          },
+          "contestPostFlairId": {
+            "type": "string",
+            "label": "Contest post flair template ID",
+            "helpText": "Optional. Paste a post flair template ID from Mod Tools > Post flair. Leave blank to skip.",
+            "defaultValue": ""
+          },
+          "autoPinContestPosts": {
+            "type": "boolean",
+            "label": "Auto-pin contest posts",
+            "helpText": "Pin each new contest post to the top of the subreddit.",
+            "defaultValue": false
+          }
+        }
+      },
+      "moderation": {
+        "type": "group",
+        "label": "Moderation",
+        "helpText": "Tune the community flagging and admin quarantine queue.",
+        "fields": {
+          "autoQuarantineFlags": {
+            "type": "number",
+            "label": "Community flags before auto-quarantine",
+            "helpText": "Between 1 and 50. Defaults to 3.",
+            "defaultValue": 3
+          }
+        }
+      }
+    }
+  },
+  "post": {
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html",
+        "height": "tall"
+      },
+      "game": {
+        "entry": "game.html",
+        "height": "tall"
+      },
+      "welcome": {
+        "entry": "welcome.html",
+        "height": "tall"
+      }
+    }
+  },
+  "server": {},
+  "menu": {
+    "items": [
+      {
+        "label": "[FurryFrens] Create a new contest",
+        "description": "Create a new Hot or Not pet contest post.",
+        "forUserType": "moderator",
+        "location": ["subreddit", "post"],
+        "endpoint": "/internal/on/menu/new-post"
+      },
+      {
+        "label": "[FurryFrens] Populate with mock data",
+        "description": "Add the 10 funny mock pets to an open contest.",
+        "forUserType": "moderator",
+        "location": ["subreddit", "post"],
+        "endpoint": "/internal/on/menu/populate-mock"
+      }
+    ]
+  },
+  "forms": {
+    "createContest": "/internal/on/form/create-contest"
+  },
+  "triggers": {
+    "onAppInstall": "/internal/on/app/install",
+    "onAppUpgrade": "/internal/on/app/install"
+  },
+  "scheduler": {
+    "tasks": {
+      "close-contest": {
+        "endpoint": "/internal/scheduler/close-contest"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "npm run watch",
+    "build": "npm run build"
+  },
+  "dev": {
+    "subreddit": "furryfrens_dev"
+  }
+}

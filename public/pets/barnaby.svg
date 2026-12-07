@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Barnaby the Lop Bunny</title>
+  <rect width="400" height="400" fill="#C4B5FD" />
+  <ellipse
+    cx="108"
+    cy="222"
+    rx="38"
+    ry="102"
+    transform="rotate(14 108 222)"
+    fill="#D6B89A"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <ellipse
+    cx="292"
+    cy="222"
+    rx="38"
+    ry="102"
+    transform="rotate(-14 292 222)"
+    fill="#D6B89A"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <ellipse
+    cx="200"
+    cy="235"
+    rx="112"
+    ry="105"
+    fill="#F6EBDC"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <circle cx="155" cy="212" r="15" fill="#000" />
+  <circle cx="245" cy="212" r="15" fill="#000" />
+  <circle cx="150" cy="206" r="5" fill="#FFF" />
+  <circle cx="240" cy="206" r="5" fill="#FFF" />
+  <circle cx="130" cy="242" r="18" fill="#FF90E8" opacity="0.75" />
+  <circle cx="270" cy="242" r="18" fill="#FF90E8" opacity="0.75" />
+  <polygon
+    points="188,242 212,242 200,256"
+    fill="#FF77A9"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M180 266 Q190 278 200 264 Q210 278 220 266"
+    fill="none"
+    stroke="#000"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+</svg>

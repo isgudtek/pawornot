@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Captain Beak the Cockatiel</title>
+  <rect width="400" height="400" fill="#B8F2D8" />
+  <path
+    d="M180 120 Q162 42 212 36 Q196 78 214 118"
+    fill="#FFC900"
+    stroke="#000"
+    stroke-width="7"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M206 116 Q216 46 254 58 Q228 88 228 120"
+    fill="#FFC900"
+    stroke="#000"
+    stroke-width="7"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M110 390 C110 220 130 115 200 115 C270 115 290 220 290 390 Z"
+    fill="#FFF8DC"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <ellipse
+    cx="200"
+    cy="186"
+    rx="74"
+    ry="66"
+    fill="#FFE66D"
+    stroke="#000"
+    stroke-width="7"
+  />
+  <circle
+    cx="150"
+    cy="202"
+    r="22"
+    fill="#FF6B5B"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <circle
+    cx="250"
+    cy="202"
+    r="22"
+    fill="#FF6B5B"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <circle cx="164" cy="176" r="12" fill="#000" />
+  <circle cx="236" cy="176" r="12" fill="#000" />
+  <circle cx="160" cy="172" r="4" fill="#FFF" />
+  <circle cx="232" cy="172" r="4" fill="#FFF" />
+  <path
+    d="M180 198 Q200 184 220 198 L200 232 Z"
+    fill="#FF9E44"
+    stroke="#000"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M132 308 Q200 278 268 308"
+    fill="none"
+    stroke="#23A094"
+    stroke-width="10"
+    stroke-linecap="round"
+  />
+</svg>

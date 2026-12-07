@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Ziggy the Leopard Gecko</title>
+  <rect width="400" height="400" fill="#A5F3FC" />
+  <path
+    d="M90 390 C92 260 120 205 200 205 C280 205 308 260 310 390 Z"
+    fill="#FDE047"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <ellipse
+    cx="200"
+    cy="182"
+    rx="118"
+    ry="86"
+    fill="#FACC15"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <circle cx="140" cy="140" r="9" fill="#000" />
+  <circle cx="182" cy="126" r="7" fill="#000" />
+  <circle cx="232" cy="134" r="10" fill="#000" />
+  <circle cx="268" cy="152" r="6" fill="#000" />
+  <ellipse
+    cx="144"
+    cy="176"
+    rx="22"
+    ry="22"
+    fill="#FFF"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <ellipse
+    cx="256"
+    cy="176"
+    rx="22"
+    ry="22"
+    fill="#FFF"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <ellipse cx="144" cy="176" rx="7" ry="16" fill="#000" />
+  <ellipse cx="256" cy="176" rx="7" ry="16" fill="#000" />
+  <path
+    d="M130 222 Q200 268 270 222"
+    fill="none"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+  <circle cx="166" cy="212" r="5" fill="#000" />
+  <circle cx="234" cy="212" r="5" fill="#000" />
+</svg>

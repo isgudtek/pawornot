@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Mochi the Shiba Inu</title>
+  <rect width="400" height="400" fill="#FFC900" />
+  <circle
+    cx="200"
+    cy="215"
+    r="150"
+    fill="#FFE8A3"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <path
+    d="M90 150 L62 55 L145 105 Z"
+    fill="#E89238"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M310 150 L338 55 L255 105 Z"
+    fill="#E89238"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M92 135 L78 82 L126 108 Z"
+    fill="#FFB8D9"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M308 135 L322 82 L274 108 Z"
+    fill="#FFB8D9"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <ellipse
+    cx="200"
+    cy="225"
+    rx="125"
+    ry="112"
+    fill="#E89238"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <path
+    d="M92 248 Q145 190 200 220 Q255 190 308 248 Q295 335 200 337 Q105 335 92 248 Z"
+    fill="#FFF7EB"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <ellipse cx="148" cy="196" rx="15" ry="17" fill="#000" />
+  <ellipse cx="252" cy="196" rx="15" ry="17" fill="#000" />
+  <circle cx="143" cy="190" r="5" fill="#FFF" />
+  <circle cx="247" cy="190" r="5" fill="#FFF" />
+  <circle cx="122" cy="236" r="16" fill="#FF90E8" opacity="0.8" />
+  <circle cx="278" cy="236" r="16" fill="#FF90E8" opacity="0.8" />
+  <ellipse cx="200" cy="234" rx="20" ry="14" fill="#000" />
+  <ellipse cx="194" cy="230" rx="6" ry="3" fill="#FFF" />
+  <path
+    d="M174 260 Q200 282 226 260"
+    fill="none"
+    stroke="#000"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+  <path
+    d="M188 267 Q200 302 212 267 Z"
+    fill="#FF6B8B"
+    stroke="#000"
+    stroke-width="5"
+  />
+</svg>

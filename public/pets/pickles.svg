@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Pickles the Tuxedo Cat</title>
+  <rect width="400" height="400" fill="#FDE68A" />
+  <path
+    d="M84 168 L74 58 L166 112 Z"
+    fill="#18181B"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M316 168 L326 58 L234 112 Z"
+    fill="#18181B"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M96 148 L90 88 L146 118 Z"
+    fill="#FF90E8"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M304 148 L310 88 L254 118 Z"
+    fill="#FF90E8"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <ellipse
+    cx="200"
+    cy="228"
+    rx="124"
+    ry="108"
+    fill="#18181B"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <path
+    d="M116 250 Q168 214 200 176 Q232 214 284 250 Q268 332 200 334 Q132 332 116 250 Z"
+    fill="#FFF"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <circle
+    cx="150"
+    cy="206"
+    r="20"
+    fill="#23A094"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <circle
+    cx="250"
+    cy="206"
+    r="20"
+    fill="#23A094"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <circle cx="150" cy="206" r="10" fill="#000" />
+  <circle cx="250" cy="206" r="10" fill="#000" />
+  <circle cx="145" cy="200" r="4" fill="#FFF" />
+  <circle cx="245" cy="200" r="4" fill="#FFF" />
+  <polygon
+    points="188,242 212,242 200,256"
+    fill="#FF90E8"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M178 265 Q189 276 200 264 Q211 276 222 265"
+    fill="none"
+    stroke="#000"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <polygon
+    points="168,354 200,340 168,326"
+    fill="#FF5C5C"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <polygon
+    points="232,354 200,340 232,326"
+    fill="#FF5C5C"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <circle
+    cx="200"
+    cy="340"
+    r="9"
+    fill="#FF5C5C"
+    stroke="#000"
+    stroke-width="5"
+  />
+</svg>

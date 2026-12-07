@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Biscuit the Orange Tabby</title>
+  <rect width="400" height="400" fill="#FF90E8" />
+  <path
+    d="M85 170 L72 60 L165 112 Z"
+    fill="#FF8C2E"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M315 170 L328 60 L235 112 Z"
+    fill="#FF8C2E"
+    stroke="#000"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M98 150 L90 88 L146 118 Z"
+    fill="#FFE0F5"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M302 150 L310 88 L254 118 Z"
+    fill="#FFE0F5"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <ellipse
+    cx="200"
+    cy="230"
+    rx="126"
+    ry="110"
+    fill="#FF8C2E"
+    stroke="#000"
+    stroke-width="8"
+  />
+  <path
+    d="M182 122 L200 162 L218 122 M154 130 L170 166 M246 130 L230 166"
+    fill="none"
+    stroke="#B44600"
+    stroke-width="9"
+    stroke-linecap="round"
+  />
+  <ellipse
+    cx="148"
+    cy="215"
+    rx="22"
+    ry="24"
+    fill="#FFF"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <ellipse
+    cx="252"
+    cy="215"
+    rx="22"
+    ry="24"
+    fill="#FFF"
+    stroke="#000"
+    stroke-width="6"
+  />
+  <ellipse cx="148" cy="217" rx="11" ry="16" fill="#000" />
+  <ellipse cx="252" cy="217" rx="11" ry="16" fill="#000" />
+  <circle cx="144" cy="210" r="4" fill="#FFF" />
+  <circle cx="248" cy="210" r="4" fill="#FFF" />
+  <ellipse
+    cx="200"
+    cy="256"
+    rx="46"
+    ry="32"
+    fill="#FFF7EB"
+    stroke="#000"
+    stroke-width="5"
+  />
+  <polygon
+    points="187,240 213,240 200,255"
+    fill="#FF5C8D"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M174 265 Q187 278 200 264 Q213 278 226 265"
+    fill="none"
+    stroke="#000"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M62 238 L120 245 M56 262 L118 258 M338 238 L280 245 M344 262 L282 258"
+    stroke="#000"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+</svg>
