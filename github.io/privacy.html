@@ -1,74 +1,186 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FurryFrens — Privacy Policy</title>
-  <style>
-    :root { color-scheme: light dark; }
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FurryFrens — Privacy Policy</title>
+    <style>
+    :root {
+      color-scheme: light dark;
+    }
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family:
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        Segoe UI,
+        Roboto,
+        sans-serif;
       line-height: 1.6;
       max-width: 46rem;
       margin: 0 auto;
       padding: 2rem 1.25rem 4rem;
     }
-    h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
-    h2 { font-size: 1.15rem; margin-top: 2rem; }
-    .meta { opacity: 0.7; font-size: 0.9rem; margin-bottom: 2rem; }
-    a { color: inherit; }
-    code { font-size: 0.9em; }
-    ul { padding-left: 1.25rem; }
-  </style>
-</head>
-<body>
-  <h1>Privacy Policy — FurryFrens</h1>
-  <p class="meta">Last updated: 7 December 2026 · Applies to the FurryFrens Reddit app (slug <code>furryfrens</code>)</p>
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin-top: 2rem;
+    }
+    .meta {
+      opacity: 0.7;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+    a {
+      color: inherit;
+    }
+    code {
+      font-size: 0.9em;
+    }
+    ul {
+      padding-left: 1.25rem;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Privacy Policy — FurryFrens</h1>
+    <p class="meta">
+      Last updated: 7 December 2026 · Applies to the FurryFrens Reddit app (slug
+      <code>furryfrens</code>)
+    </p>
 
-  <p>FurryFrens (“the app”) is a Devvit app that runs inside Reddit. This policy explains what it stores, what it sends to third parties, and your choices. It is written for a hackathon-scale project: there is no advertising, no analytics SDK, and no data sale.</p>
+    <p>
+      FurryFrens (“the app”) is a Devvit app that runs inside Reddit. This
+      policy explains what it stores, what it sends to third parties, and your
+      choices. It is written for a hackathon-scale project: there is no
+      advertising, no analytics SDK, and no data sale.
+    </p>
 
-  <h2>What we store</h2>
-  <ul>
-    <li><strong>Contest and entry data</strong> — contest metadata, pet entries (name, species, tagline, image URL, submitter’s Reddit username and ID), vote counts, and moderation status. Stored in Reddit-hosted app data (Redis) tied to the subreddit/post where the contest runs.</li>
-    <li><strong>Your preferences</strong> — optional swipe history, taste-profile stats, and species filter. Stored the same way, keyed to your Reddit user ID.</li>
-    <li><strong>Moderation decisions</strong> — AI verdicts, community flags, and quarantine state, so mods can review held entries.</li>
-  </ul>
-  <p>We do <strong>not</strong> collect: email addresses, real names, phone numbers, location, payment data, or off-Reddit identifiers. We do not run our own analytics or tracking cookies beyond what Reddit’s platform already does.</p>
+    <h2>What we store</h2>
+    <ul>
+      <li>
+        <strong>Contest and entry data</strong>
+        — contest metadata, pet entries (name, species, tagline, image URL,
+        submitter’s Reddit username and ID), vote counts, and moderation status.
+        Stored in Reddit-hosted app data (Redis) tied to the subreddit/post
+        where the contest runs.
+      </li>
+      <li>
+        <strong>Your preferences</strong>
+        — optional swipe history, taste-profile stats, and species filter.
+        Stored the same way, keyed to your Reddit user ID.
+      </li>
+      <li>
+        <strong>Moderation decisions</strong>
+        — AI verdicts, community flags, and quarantine state, so mods can review
+        held entries.
+      </li>
+    </ul>
+    <p>
+      We do <strong>not</strong> collect: email addresses, real names, phone
+      numbers, location, payment data, or off-Reddit identifiers. We do not run
+      our own analytics or tracking cookies beyond what Reddit’s platform
+      already does.
+    </p>
 
-  <h2>Photos</h2>
-  <p>Pet photos you submit are uploaded through Reddit’s media system and hosted on Reddit (<code>i.redd.it</code> / <code>preview.redd.it</code>). They appear in the subreddit feed as entry posts and in the contest UI. If your entry is removed or quarantined, the corresponding feed post is deleted. You can ask a subreddit moderator to remove your entry at any time.</p>
+    <h2>Photos</h2>
+    <p>
+      Pet photos you submit are uploaded through Reddit’s media system and
+      hosted on Reddit (<code>i.redd.it</code>
+      / <code>preview.redd.it</code>). They appear in the subreddit feed as
+      entry posts and in the contest UI. If your entry is removed or
+      quarantined, the corresponding feed post is deleted. You can ask a
+      subreddit moderator to remove your entry at any time.
+    </p>
 
-  <h2>Third parties — Google Gemini</h2>
-  <p>To keep contests safe, every submitted photo is sent to <strong>Google’s Gemini API</strong> (<code>generativelanguage.googleapis.com</code>) for a visual check: is this a pet, and is it safe-for-work. The request includes the image and your pet’s name/species. Google processes this under <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a>.</p>
-  <ul>
-    <li>The API key is a secret held server-side by the app operator; it is never exposed to users.</li>
-    <li>Images are used only for the moderation verdict; they are not used to train models by us and are not shared with anyone else by us.</li>
-    <li>If the check is unavailable, entries are held for moderator review rather than published unchecked.</li>
-  </ul>
+    <h2>Third parties — Google Gemini</h2>
+    <p>
+      To keep contests safe, every submitted photo is sent to
+      <strong>Google’s Gemini API</strong>
+      (<code>generativelanguage.googleapis.com</code>) for a visual check: is
+      this a pet, and is it safe-for-work. The request includes the image and
+      your pet’s name/species. Google processes this under
+      <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a>.
+    </p>
+    <ul>
+      <li>
+        The API key is a secret held server-side by the app operator; it is
+        never exposed to users.
+      </li>
+      <li>
+        Images are used only for the moderation verdict; they are not used to
+        train models by us and are not shared with anyone else by us.
+      </li>
+      <li>
+        If the check is unavailable, entries are held for moderator review
+        rather than published unchecked.
+      </li>
+    </ul>
 
-  <h2>Who can see your data</h2>
-  <ul>
-    <li><strong>Subreddit moderators</strong> of the community where you entered — they can see entries, votes, and the quarantine queue, as in any Reddit community tool.</li>
-    <li><strong>Other users</strong> see your entry post, your Reddit username on it, and aggregate (not individual) voting results.</li>
-    <li><strong>The app operator</strong> can access app data as needed to operate and debug the app.</li>
-  </ul>
+    <h2>Who can see your data</h2>
+    <ul>
+      <li>
+        <strong>Subreddit moderators</strong>
+        of the community where you entered — they can see entries, votes, and
+        the quarantine queue, as in any Reddit community tool.
+      </li>
+      <li>
+        <strong>Other users</strong>
+        see your entry post, your Reddit username on it, and aggregate (not
+        individual) voting results.
+      </li>
+      <li>
+        <strong>The app operator</strong>
+        can access app data as needed to operate and debug the app.
+      </li>
+    </ul>
 
-  <h2>Your choices</h2>
-  <ul>
-    <li>Don’t submit an entry — the swipe deck still works without contributing content.</li>
-    <li>Ask a mod to remove your entry (and its feed post) — or delete the underlying Reddit post/comment yourself.</li>
-    <li>Reddit account deletion removes your authorship; residual app data (e.g. vote tallies) is pseudonymous and not linked to personal details beyond your Reddit ID.</li>
-  </ul>
+    <h2>Your choices</h2>
+    <ul>
+      <li>
+        Don’t submit an entry — the swipe deck still works without contributing
+        content.
+      </li>
+      <li>
+        Ask a mod to remove your entry (and its feed post) — or delete the
+        underlying Reddit post/comment yourself.
+      </li>
+      <li>
+        Reddit account deletion removes your authorship; residual app data (e.g.
+        vote tallies) is pseudonymous and not linked to personal details beyond
+        your Reddit ID.
+      </li>
+    </ul>
 
-  <h2>Children</h2>
-  <p>The app is subject to Reddit’s own minimum age requirements. It is not directed at children under 13 (or under 16 in the EEA/UK).</p>
+    <h2>Children</h2>
+    <p>
+      The app is subject to Reddit’s own minimum age requirements. It is not
+      directed at children under 13 (or under 16 in the EEA/UK).
+    </p>
 
-  <h2>Changes</h2>
-  <p>If the data practices change materially, this page will be updated with a new “Last updated” date. Continued use after a change means acceptance of the updated policy.</p>
+    <h2>Changes</h2>
+    <p>
+      If the data practices change materially, this page will be updated with a
+      new “Last updated” date. Continued use after a change means acceptance of
+      the updated policy.
+    </p>
 
-  <h2>Contact</h2>
-  <p>Questions or deletion requests: message the app operator on Reddit (installed-sub modmail works too, via the app’s welcome Modmail) or open an issue at <a href="https://github.com/isgudtek/pawornot">github.com/isgudtek/pawornot</a>.</p>
+    <h2>Contact</h2>
+    <p>
+      Questions or deletion requests: message the app operator on Reddit
+      (installed-sub modmail works too, via the app’s welcome Modmail) or open
+      an issue at
+      <a href="https://github.com/isgudtek/pawornot"
+        >github.com/isgudtek/pawornot</a
+      >.
+    </p>
 
-  <p><a href="./terms.html">Terms &amp; Conditions</a> · <a href="./index.html">Home</a></p>
-</body>
+    <p>
+      <a href="./terms.html">Terms &amp; Conditions</a>
+      · <a href="./index.html">Home</a>
+    </p>
+  </body>
 </html>
