@@ -206,6 +206,33 @@ export function utcDayKey(nowMs: number): string {
   return new Date(nowMs).toISOString().slice(0, 10)
 }
 
+/** How many demo pets a 'random' seeding picks out of the pool. */
+export const DEMO_RANDOM_COUNT = 10
+
+/**
+ * Picks a random subset of the demo pool (Fisher–Yates partial shuffle).
+ * Pass `rng` for deterministic results in tests; defaults to Math.random —
+ * only runs once at contest creation, so no per-user stability needed.
+ */
+export function pickRandomDemoPets<T>(
+  pets: readonly T[],
+  count: number,
+  rng: () => number = Math.random,
+): T[] {
+  const take = Math.max(0, Math.min(count, pets.length))
+  const arr = [...pets]
+  for (let i = 0; i < take; i++) {
+    const j = i + Math.floor(rng() * (arr.length - i))
+    const a = arr[i]
+    const b = arr[j]
+    if (a !== undefined && b !== undefined) {
+      arr[i] = b
+      arr[j] = a
+    }
+  }
+  return arr.slice(0, take)
+}
+
 /** FNV-1a 32-bit string hash — seeds the per-user deck shuffle. */
 function hash32(str: string): number {
   let h = 2166136261

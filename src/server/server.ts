@@ -50,6 +50,7 @@ import {
   dbCloseContest,
   dbCreateContest,
   dbFlagPet,
+  dbGetActiveContest,
   dbGetAllPetCards,
   dbGetContest,
   dbGetPet,
@@ -59,6 +60,7 @@ import {
   dbNextContestCode,
   dbNextPetId,
   dbRecordSwipe,
+  dbSetActiveContest,
   dbSetPetPostId,
   dbSetUserPreferredSpecies,
 } from './db.ts'
@@ -169,6 +171,12 @@ async function route(
         break
       case Endpoint.OnCloseContestTask:
         rsp = await routeCloseContestTask(reqMsg)
+        break
+      case Endpoint.OnDailyContestTask:
+        rsp = await routeDailyContestTask(reqMsg)
+        break
+      case Endpoint.OnMenuDailyNow:
+        rsp = await routeMenuDailyNow()
         break
       default:
         endpoint satisfies never
@@ -675,7 +683,7 @@ async function publishContest(input: {
   theme: string
   durationHours: number
   pin?: boolean
-  demoPets?: boolean
+  demoPets?: 'full' | 'random'
 }): Promise<CreateContestRsp> {
   const contestCode = await dbNextContestCode()
   const creatorName = (await reddit.getCurrentUsername()) ?? 'furryfrens'
@@ -745,6 +753,14 @@ async function publishContest(input: {
     },
     {demoPets: input.demoPets},
   )
+
+  if (context.subredditId) {
+    try {
+      await dbSetActiveContest(context.subredditId, post.id)
+    } catch (err) {
+      console.warn('[publish] active-contest pointer set failed:', err)
+    }
+  }
 
   if (closesAt > 0) {
     try {
@@ -823,6 +839,127 @@ async function routeCloseContestTask(
   return {}
 }
 
+/** Finds this subreddit's open contest: active pointer first, then a recent-posts scan. */
+async function findOpenContestPost(): Promise<{
+  postId: string
+  meta: ContestMeta
+} | null> {
+  const subId = context.subredditId
+  if (subId) {
+    const pid = await dbGetActiveContest(subId)
+    if (pid) {
+      const m = await dbGetContest(pid)
+      if (m && m.closedAt === 0) return {postId: pid, meta: m}
+    }
+  }
+  const subName = context.subredditName
+  if (!subName) return null
+  try {
+    const posts = await reddit
+      .getNewPosts({subredditName: subName, limit: 25})
+      .all()
+    for (const p of posts) {
+      const m = await dbGetContest(p.id)
+      if (m && m.closedAt === 0) {
+        if (subId) await dbSetActiveContest(subId, p.id)
+        return {postId: p.id, meta: m}
+      }
+    }
+  } catch (err) {
+    console.warn('[daily] contest scan failed:', err)
+  }
+  return null
+}
+
+/**
+ * Shared auto-daily core: if no contest is live, finalize an expired one and
+ * open a fresh 24H Daily Challenge (demo seeding per the autoDailyDemo setting).
+ * The cron checks autoDailyContest first; the menu bypasses that toggle.
+ */
+async function runAutoDaily(): Promise<{created: boolean; message: string}> {
+  const open = await findOpenContestPost()
+  const now = Date.now()
+  if (open && (open.meta.closesAt === 0 || open.meta.closesAt > now)) {
+    return {
+      created: false,
+      message: `${open.meta.contestCode} is still live — no new contest.`,
+    }
+  }
+  if (open) {
+    try {
+      await finalizeAndAnnounce(open.postId, open.meta, now)
+      console.log('[daily] finalized expired', open.meta.contestCode)
+    } catch (err) {
+      console.warn('[daily] finalize expired contest failed:', err)
+    }
+    const autoPin = (await readSetting<boolean>('autoPinContestPosts')) ?? false
+    if (autoPin) {
+      try {
+        const prev = await reddit.getPostById(open.postId as `t3_${string}`)
+        await prev.unsticky()
+      } catch (err) {
+        console.warn('[daily] unpin previous contest failed:', err)
+      }
+    }
+  }
+  const demoVal =
+    formString(await readSetting<unknown>('autoDailyDemo')) || 'random'
+  const demoPets =
+    demoVal === 'off' ? undefined : demoVal === 'full' ? 'full' : 'random'
+  const created = await publishContest({
+    title: 'Daily Challenge',
+    theme: 'All Pets',
+    durationHours: 24,
+    demoPets,
+  })
+  console.log('[daily] created', created.contestCode, created.postUrl)
+  return {
+    created: true,
+    message: `🐾 Daily Challenge live — ${created.contestCode}`,
+  }
+}
+
+/** devvit.json cron (00:00 UTC): runs only when autoDailyContest is on. */
+async function routeDailyContestTask(
+  reqMsg: IncomingMessage,
+): Promise<TaskResponse | ErrorRsp> {
+  try {
+    await readJson<TaskRequest>(reqMsg)
+  } catch {
+    // body optional
+  }
+  const enabled = (await readSetting<boolean>('autoDailyContest')) ?? false
+  if (!enabled) {
+    console.log('[daily] skipped — autoDailyContest is off')
+    return {}
+  }
+  try {
+    const r = await runAutoDaily()
+    console.log('[daily]', r.message)
+  } catch (err) {
+    console.warn('[daily] failed:', err)
+  }
+  return {}
+}
+
+/** Mod menu: run the auto-daily check right now (bypasses the enable toggle). */
+async function routeMenuDailyNow(): Promise<UiResponse> {
+  try {
+    const r = await runAutoDaily()
+    return {
+      showToast: {
+        text: r.message,
+        appearance: r.created ? 'success' : 'neutral',
+      },
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    return {
+      showToast: {text: `Auto-daily failed: ${msg}`, appearance: 'neutral'},
+    }
+  }
+}
+
 async function routeMenuPopulateMock(): Promise<UiResponse> {
   let t3 = context.postId
   if (!t3) {
@@ -888,7 +1025,7 @@ async function routeMenuNewPost(): Promise<UiResponse> {
   const form: NonNullable<UiResponse['showForm']>['form'] = {
     title: 'Create a new pet contest',
     description:
-      'Set a title, theme, duration, and whether to pin the new post.',
+      'Set a title, theme, duration, demo pets, and whether to pin the new post.',
     acceptLabel: 'Create contest',
     fields: [
       {
@@ -920,6 +1057,19 @@ async function routeMenuNewPost(): Promise<UiResponse> {
         label: 'Pin this contest post',
         type: 'boolean',
         defaultValue: false,
+      },
+      {
+        name: 'demoPets',
+        label: 'Demo pets',
+        type: 'select',
+        helpText:
+          'Seed the contest with funny demo pets so there is always something to swipe. Random picks a different set of 10 each time.',
+        options: [
+          {label: 'Off (real submissions only)', value: 'off'},
+          {label: 'Random (10 of 20)', value: 'random'},
+          {label: 'Full (all 20)', value: 'full'},
+        ],
+        defaultValue: ['random'],
       },
     ],
   }
@@ -955,6 +1105,9 @@ async function routeFormCreateContest(
   const durationHours =
     rawHours <= 0 ? 0 : Math.min(168, Math.max(1, Math.round(rawHours)))
   const pin = values.pin === true || values.pin === 'true'
+  const demoVal = formString(values.demoPets) || 'random'
+  const demoPets =
+    demoVal === 'off' ? undefined : demoVal === 'full' ? 'full' : 'random'
 
   if (title.length < 4) {
     return {
@@ -965,7 +1118,13 @@ async function routeFormCreateContest(
     }
   }
 
-  const created = await publishContest({title, theme, durationHours, pin})
+  const created = await publishContest({
+    title,
+    theme,
+    durationHours,
+    pin,
+    demoPets,
+  })
   return {
     showToast: {
       text: `Contest live in r/${context.subredditName || created.contestCode}!`,
@@ -998,11 +1157,19 @@ async function routeAppInstall(): Promise<TriggerResponse> {
   const demoKey = `demo:contest:v1:${context.subredditId}`
   try {
     const sub = context.subredditName
-    const demoSpec =
+    const demoSpec: {
+      title: string
+      durationHours: number
+      demoPets: 'full' | 'random'
+    } | null =
       sub === 'furryfrens_dev'
-        ? {title: 'Weekly Floof Showdown', durationHours: 168, demoPets: true}
+        ? {
+            title: 'Weekly Floof Showdown',
+            durationHours: 168,
+            demoPets: 'random',
+          }
         : sub === 'furryfrens'
-          ? {title: 'Daily Challenge', durationHours: 24, demoPets: true}
+          ? {title: 'Daily Challenge', durationHours: 24, demoPets: 'random'}
           : null
     if (demoSpec && !(await redis.get(demoKey))) {
       const created = await publishContest({

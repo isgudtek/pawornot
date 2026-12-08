@@ -48,6 +48,8 @@ export const Endpoint = {
   OnFormCreateContest: 'internal/on/form/create-contest',
   OnAppInstall: 'internal/on/app/install',
   OnCloseContestTask: 'internal/scheduler/close-contest',
+  OnDailyContestTask: 'internal/scheduler/daily-contest',
+  OnMenuDailyNow: 'internal/on/menu/daily-now',
 } as const
 export type Endpoint = (typeof Endpoint)[keyof typeof Endpoint]
 
@@ -66,6 +68,8 @@ export const EndpointMethod: Record<Endpoint, 'GET' | 'POST'> = {
   [Endpoint.OnFormCreateContest]: 'POST',
   [Endpoint.OnAppInstall]: 'POST',
   [Endpoint.OnCloseContestTask]: 'POST',
+  [Endpoint.OnDailyContestTask]: 'POST',
+  [Endpoint.OnMenuDailyNow]: 'POST',
 }
 
 export type AiVerdict = {

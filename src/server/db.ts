@@ -17,15 +17,18 @@ import {
 import {
   computeHotPct,
   computeRankScore,
+  DEMO_RANDOM_COUNT,
   deriveTasteSummary,
   isSpecies,
   isSpeciesFilter,
   isVoteKind,
+  pickRandomDemoPets,
   utcDayKey,
 } from '../shared/rules.ts'
 import {FUNNY_PETS} from './seed.ts'
 
 const contestKey = (t3: string) => `contest:${t3}`
+const activeContestKey = (subId: string) => `contest:active:${subId}`
 const petsKey = (t3: string) => `pets:${t3}`
 const petCountsKey = (t3: string) => `petcounts:${t3}`
 const petFlagsKey = (t3: string, petId: string) => `flags:${t3}:${petId}`
@@ -77,10 +80,25 @@ export async function dbGetContest(
   }
 }
 
+/** Latest contest created in this subreddit (pointer for the daily cron). */
+export async function dbSetActiveContest(
+  subId: string,
+  postId: string,
+): Promise<void> {
+  await redis.set(activeContestKey(subId), postId)
+}
+
+export async function dbGetActiveContest(
+  subId: string,
+): Promise<string | null> {
+  const v = await redis.get(activeContestKey(subId))
+  return typeof v === 'string' && v ? v : null
+}
+
 export async function dbCreateContest(
   t3: string,
   meta: ContestMeta,
-  opts?: {demoPets?: boolean},
+  opts?: {demoPets?: 'full' | 'random'},
 ): Promise<void> {
   await redis.hSet(contestKey(t3), {
     contestCode: meta.contestCode,
@@ -93,12 +111,15 @@ export async function dbCreateContest(
     closedAt: String(meta.closedAt),
     winnerPetId: meta.winnerPetId,
   })
-  if (opts?.demoPets) {
+  if (opts?.demoPets === 'full') {
     await dbAddMockPets(
       t3,
       FUNNY_PETS,
       meta.createdAt - FUNNY_PETS.length * 1000,
     )
+  } else if (opts?.demoPets === 'random') {
+    const picked = pickRandomDemoPets(FUNNY_PETS, DEMO_RANDOM_COUNT)
+    await dbAddMockPets(t3, picked, meta.createdAt - picked.length * 1000)
   }
 }
 

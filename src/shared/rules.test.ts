@@ -5,10 +5,12 @@ import {
   computeHotPct,
   computeRankScore,
   computeSwipeQueue,
+  DEMO_RANDOM_COUNT,
   deriveTasteSummary,
   formatCountdown,
   parseAiModerationJson,
   parseImageDataUri,
+  pickRandomDemoPets,
   sanitizePetImageUrl,
   shouldQuarantineFromAi,
 } from './rules.ts'
@@ -223,5 +225,42 @@ describe('furryfrens rules', () => {
       ['r-2', 'r-3', 'r-1'],
     )
     assert.deepEqual(computeSwipeQueue([], 'user-1', 't3_abc'), [])
+  })
+
+  it('picks a random demo subset', () => {
+    const pets = Array.from({length: 20}, (_, i) => ({id: `p-${i}`}))
+
+    const picked = pickRandomDemoPets(pets, DEMO_RANDOM_COUNT)
+    assert.equal(picked.length, 10)
+    const ids = new Set(picked.map(p => p.id))
+    assert.equal(ids.size, 10, 'no duplicate pets')
+    for (const id of ids) {
+      assert.ok(
+        pets.some(p => p.id === id),
+        `${id} must come from the pool`,
+      )
+    }
+
+    // deterministic with an injected rng (all zeros → no swaps → first N)
+    const zeroRng = () => 0
+    const a = pickRandomDemoPets(pets, 5, zeroRng)
+    const b = pickRandomDemoPets(pets, 5, zeroRng)
+    assert.deepEqual(
+      a.map(p => p.id),
+      b.map(p => p.id),
+    )
+    assert.deepEqual(
+      a.map(p => p.id),
+      ['p-0', 'p-1', 'p-2', 'p-3', 'p-4'],
+    )
+
+    // edge cases
+    assert.equal(
+      pickRandomDemoPets(pets, 50).length,
+      20,
+      'count clamps to pool',
+    )
+    assert.equal(pickRandomDemoPets([], 5).length, 0)
+    assert.equal(pickRandomDemoPets(pets, 0).length, 0)
   })
 })

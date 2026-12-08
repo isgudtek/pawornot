@@ -93,6 +93,30 @@
           }
         }
       },
+      "automation": {
+        "type": "group",
+        "label": "Daily Automation",
+        "helpText": "Auto-open a fresh Daily Challenge (24H) at 00:00 UTC whenever no contest is live.",
+        "fields": {
+          "autoDailyContest": {
+            "type": "boolean",
+            "label": "Auto daily contest",
+            "helpText": "Open a new 24H Daily Challenge at midnight UTC when no contest is live. Off by default.",
+            "defaultValue": false
+          },
+          "autoDailyDemo": {
+            "type": "select",
+            "label": "Demo pets in auto contests",
+            "helpText": "Random = a different set of 10 each day. Off = real submissions only (best for large communities).",
+            "options": [
+              {"label": "Off (real submissions only)", "value": "off"},
+              {"label": "Random (10 of 20)", "value": "random"},
+              {"label": "Full (all 20)", "value": "full"}
+            ],
+            "defaultValue": "random"
+          }
+        }
+      },
       "moderation": {
         "type": "group",
         "label": "Moderation",
@@ -140,6 +164,13 @@
         "forUserType": "moderator",
         "location": ["subreddit", "post"],
         "endpoint": "/internal/on/menu/populate-mock"
+      },
+      {
+        "label": "[FurryFrens] Run auto-daily now",
+        "description": "Opens a Daily Challenge if none is live (ignores the auto-enable toggle; demo pets per settings).",
+        "forUserType": "moderator",
+        "location": ["subreddit"],
+        "endpoint": "/internal/on/menu/daily-now"
       }
     ]
   },
@@ -154,6 +185,10 @@
     "tasks": {
       "close-contest": {
         "endpoint": "/internal/scheduler/close-contest"
+      },
+      "daily-contest": {
+        "endpoint": "/internal/scheduler/daily-contest",
+        "cron": "0 0 * * *"
       }
     }
   },
