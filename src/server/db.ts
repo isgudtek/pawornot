@@ -175,7 +175,7 @@ function parsePetEntry(raw: string): PetEntry | undefined {
   const modRaw = Reflect.get(parsed, 'moderation')
   const modReason = Reflect.get(parsed, 'moderationReason')
   const aiVerdictRaw = Reflect.get(parsed, 'aiVerdict')
-  const postIdRaw = Reflect.get(parsed, 'postId')
+  const commentIdRaw = Reflect.get(parsed, 'commentId')
   if (
     typeof id !== 'string' ||
     typeof name !== 'string' ||
@@ -210,7 +210,10 @@ function parsePetEntry(raw: string): PetEntry | undefined {
     moderation,
     moderationReason: typeof modReason === 'string' ? modReason : undefined,
     aiVerdict,
-    postId: typeof postIdRaw === 'string' && postIdRaw ? postIdRaw : undefined,
+    commentId:
+      typeof commentIdRaw === 'string' && commentIdRaw
+        ? commentIdRaw
+        : undefined,
   }
 }
 
@@ -346,14 +349,14 @@ export async function dbFlagPet(
   return {flagged: true, autoQuarantined}
 }
 
-export async function dbSetPetPostId(
+export async function dbSetPetCommentId(
   t3: string,
   petId: string,
-  postId: string | null,
+  commentId: string | null,
 ): Promise<void> {
   const pet = await dbGetPet(t3, petId)
   if (!pet) return
-  const updated: PetEntry = {...pet, postId: postId ?? undefined}
+  const updated: PetEntry = {...pet, commentId: commentId ?? undefined}
   await redis.hSet(petsKey(t3), {[pet.id]: JSON.stringify(updated)})
 }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
 import {
-  buildEntryPostTitle,
+  buildEntryComment,
   computeHotPct,
   computeRankScore,
   computeSwipeQueue,
@@ -68,30 +68,43 @@ describe('furryfrens rules', () => {
     assert.equal(shouldQuarantineFromAi(nsfwPet), true)
   })
 
-  it('builds a feed post title for approved entries', () => {
-    const title = buildEntryPostTitle(
+  it('builds an entry discussion comment with a photo link', () => {
+    const text = buildEntryComment(
       {
         name: 'Mochi',
         species: 'Dog',
+        tagline: 'Professional sock thief',
+        imageUrl: 'https://i.redd.it/abc123.jpg',
         ownerName: 'Extreme-Location-733',
       },
       'PAW-001',
     )
-    assert.equal(
-      title,
-      '🐾 Mochi (Dog) · PAW-001 entry by u/Extreme-Location-733',
+    assert.ok(text)
+    assert.match(text, /### 🐾 Mochi · Dog · PAW-001/)
+    assert.match(text, /\*\*u\/Extreme-Location-733\*\* entered this pet/)
+    assert.match(
+      text,
+      /\[📷 open photo\]\(https:\/\/i\.redd\.it\/abc123\.jpg\)/,
     )
+    assert.ok(
+      !text.includes('!['),
+      'never embed images — Reddit rejects media in comment bodies',
+    )
+    assert.match(text, /Professional sock thief/)
+    assert.match(text, /Reply here to discuss this pet/)
 
-    const long = buildEntryPostTitle(
+    // non-https (local placeholder assets) → no comment
+    const relative = buildEntryComment(
       {
-        name: 'x'.repeat(300),
-        species: 'Other',
+        name: 'Mochi',
+        species: 'Dog',
+        tagline: '',
+        imageUrl: 'pets/mochi.svg',
         ownerName: 'someone',
       },
-      'PAW-042',
+      'PAW-001',
     )
-    assert.ok(long.length <= 300)
-    assert.ok(long.endsWith('…'))
+    assert.equal(relative, null)
   })
 
   it('parses compressed inline image data URIs', () => {

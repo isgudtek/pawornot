@@ -7,7 +7,7 @@ A Reddit **Hot or Not But for Pets** app built on `@devvit/web`. Swipe pets in t
 - **Inline feed mode (`splash.html`)**: swipe inside the Reddit post with buttons, pointer drag, keyboard arrows (`←` `↑` `→`), live countdown, and `+ ENTER PET`.
 - **Expanded hub (`game.html`)**: species filters, pet submission, live podium, taste profile/swipe history, and the admin quarantine tab.
 - **AI pet moderation**: free-tier Gemini vision checks every upload. Non-pets and NSFW are held in Admin Quarantine.
-- **Entry feed posts**: every approved entry publishes its own image post to the subreddit feed (`🐾 name (Species) · PAW-001 entry by u/…`) so each pet gets its own discussion thread. The post is removed if the entry is removed or quarantined.
+- **Entry discussion comments**: every approved entry posts a comment under its contest post — name, species, submitter, and the photo as a link (Reddit's comment API rejects embedded images). Comments are removed if the entry is removed or quarantined. Entries never appear in the main feed.
 - **Contests**: 1H, 24H, 48H, 72H, 7 Days, or **Until admin closes it**. Optional post flair and auto-pin.
 - **Per-subreddit settings**: mods configure posting limits, contest creation, flair, pinning, and flag thresholds in Mod Tools.
 - **Install welcome**: creates a single game-style custom welcome post (not pinned) and sends a Modmail with the link. No contest is created automatically.

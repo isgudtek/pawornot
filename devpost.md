@@ -12,7 +12,7 @@ Furry Frens is our exploration of how far a Devvit web app can go: a full swipe 
 - **Enter your pet** — Reddit’s native image picker, or “Take a photo / upload” with in-browser resizing (canvas → 2048px JPEG) so phone photos larger than Reddit’s 20MB picker limit still get in.
 - **AI moderation** — every entry is checked by Gemini’s free-tier vision model (`isPet` / `nsfw` verdict): non-pets and NSFW are auto-quarantined into an admin queue, with retries, a fallback model, and fail-closed behavior so a broken API never publishes unchecked content.
 - **Live contests** — create from the mod menu or in-game form (title, theme, duration from 1H to 7D or “until admin closes it”, pin toggle). Countdown + scheduler auto-close, podium, and a winner announcement comment.
-- **Entry feed posts** — every approved pet publishes its own image post to the subreddit feed (`🐾 name (Species) · PAW-001 entry by u/…`) so each picture gets its own discussion thread; the post is removed if the entry is removed or quarantined.
+- **Entry discussion comments** — every approved pet posts a comment under its contest post (photo as a link — Reddit's comment API rejects embedded images); comments are removed if the entry is removed or quarantined. Entries never clutter the main feed.
 - **Taste profile** — swipe history, hot-rate, top species, and a “vibe label” that updates as you vote.
 - **Per-subreddit settings** — max entries per user, submission cooldown, who can launch contests, contest post flair template, auto-pin, and community-flag threshold before auto-quarantine — all native in Mod Tools → Installed Apps.
 - **Mod-only tooling** — admin quarantine tab, community flagging (3 flags → auto-hold), admin-gated contest creation, and a one-click “Populate with mock data” menu action with 20 funny pre-loaded animals.
@@ -42,7 +42,7 @@ Furry Frens is our exploration of how far a Devvit web app can go: a full swipe 
 - A **complete game inside a Reddit post** — swipe physics, live leaderboard, contests, podium, winner announcements — not a link-out, not a bot.
 - A **real AI moderation pipeline** on a $0 budget: structured verdicts, retries, fallback model, fail-closed quarantine, admin queue.
 - **Native per-subreddit configuration** — mods configure the whole app in Mod Tools without us shipping an update.
-- **Feed posts as discussion threads** — every approved entry becomes its own image post, with full lifecycle sync (approve → publish, remove → delete).
+- **Comments as discussion threads** — every approved entry becomes a comment under its contest post, with full lifecycle sync (approve → post, remove → delete).
 - **Full mobile treatment** despite a hostile platform: gesture theft, blocked cameras, flaky file dialogs — diagnosed with our own tooling and worked around.
 - **Zero-cost, zero-maintenance ops**: Gemini free tier, no billing, `i.redd.it` CDN, a repeatable wipe/reinstall script so demos are always clean.
 

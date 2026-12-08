@@ -33,7 +33,7 @@ import {
   type SwipeReq,
 } from '../shared/api.ts'
 import {
-  buildEntryPostTitle,
+  buildEntryComment,
   computeSwipeQueue,
   isModDecision,
   isSpecies,
@@ -61,7 +61,7 @@ import {
   dbNextPetId,
   dbRecordSwipe,
   dbSetActiveContest,
-  dbSetPetPostId,
+  dbSetPetCommentId,
   dbSetUserPreferredSpecies,
 } from './db.ts'
 import {checkPetImage} from './moderation.ts'
@@ -359,58 +359,40 @@ async function routeSwipe(
   return {ok: true, state: await buildState(t3, meta)}
 }
 
-async function publishEntryPost(
+/**
+ * Discussion comment under the contest post for an approved entry — never a
+ * feed post (entries must not clutter the timeline). The photo rides along as
+ * a markdown link: Reddit's comment API rejects embedded images.
+ */
+async function postEntryComment(
   t3: string,
   pet: PetEntry,
   contestCode: string,
 ): Promise<void> {
-  if (pet.seed || pet.postId) return
-  if (!pet.imageUrl.trim().startsWith('https://')) return
-  if (!context.subredditName) return
-  const title = buildEntryPostTitle(pet, contestCode)
+  if (pet.seed || pet.commentId) return
+  const text = buildEntryComment(pet, contestCode)
+  if (!text) return
   try {
-    let post
-    try {
-      post = await reddit.submitPost({
-        title,
-        kind: 'image',
-        imageUrls: [pet.imageUrl],
-        subredditName: context.subredditName,
-        sendreplies: true,
-      })
-    } catch (err) {
-      console.warn(
-        '[entry-post] image post failed, falling back to link post:',
-        err,
-      )
-      post = await reddit.submitPost({
-        title,
-        url: pet.imageUrl,
-        subredditName: context.subredditName,
-        sendreplies: true,
-      })
-    }
-    try {
-      await post.approve()
-    } catch (err) {
-      console.warn('[entry-post] approve failed:', err)
-    }
-    await dbSetPetPostId(t3, pet.id, post.id)
-    console.log('[entry-post] created', pet.id, post.id, post.permalink)
+    const comment = await reddit.submitComment({
+      id: t3 as `t3_${string}`,
+      text,
+    })
+    await dbSetPetCommentId(t3, pet.id, comment.id)
+    console.log('[comment] posted', pet.id, comment.id)
   } catch (err) {
-    console.warn('[entry-post] post failed', pet.id, err)
+    console.warn('[comment] post failed', pet.id, err)
   }
 }
 
-async function deleteEntryPost(t3: string, pet: PetEntry): Promise<void> {
-  if (!pet.postId) return
+async function deleteEntryComment(t3: string, pet: PetEntry): Promise<void> {
+  if (!pet.commentId) return
   try {
-    const post = await reddit.getPostById(pet.postId as `t3_${string}`)
-    await post.delete()
-    await dbSetPetPostId(t3, pet.id, null)
-    console.log('[entry-post] deleted', pet.id, pet.postId)
+    const comment = await reddit.getCommentById(pet.commentId as `t1_${string}`)
+    await comment.delete()
+    await dbSetPetCommentId(t3, pet.id, null)
+    console.log('[comment] deleted', pet.id, pet.commentId)
   } catch (err) {
-    console.warn('[entry-post] delete failed', pet.id, err)
+    console.warn('[comment] delete failed', pet.id, err)
   }
 }
 
@@ -533,7 +515,7 @@ async function routeSubmitPet(
     aiVerdict,
   }
   await dbAddPet(t3, meta.contestCode, entry, context.subredditName)
-  if (!quarantined) await publishEntryPost(t3, entry, meta.contestCode)
+  if (!quarantined) await postEntryComment(t3, entry, meta.contestCode)
 
   return {ok: true, quarantined, state: await buildState(t3, meta)}
 }
@@ -570,7 +552,7 @@ async function routeFlag(
   )
   if (autoQuarantined) {
     const pet = await dbGetPet(t3, req.petId)
-    if (pet) await deleteEntryPost(t3, pet)
+    if (pet) await deleteEntryComment(t3, pet)
   }
   return {ok: true, flagged, state: await buildState(t3, meta)}
 }
@@ -601,8 +583,8 @@ async function routeModerate(
   const pet = await dbGetPet(t3, req.petId)
   if (pet) {
     if (req.decision === 'approve')
-      await publishEntryPost(t3, pet, meta.contestCode)
-    else await deleteEntryPost(t3, pet)
+      await postEntryComment(t3, pet, meta.contestCode)
+    else await deleteEntryComment(t3, pet)
   }
 
   return {ok: true, state: await buildState(t3, meta)}
@@ -1154,37 +1136,93 @@ async function routeAppInstall(): Promise<TriggerResponse> {
     console.warn('[spike] media.upload dataURI failed:', err)
   }
 
-  const demoKey = `demo:contest:v1:${context.subredditId}`
-  try {
-    const sub = context.subredditName
-    const demoSpec: {
-      title: string
-      durationHours: number
-      demoPets: 'full' | 'random'
-    } | null =
-      sub === 'furryfrens_dev'
-        ? {
-            title: 'Weekly Floof Showdown',
-            durationHours: 168,
-            demoPets: 'random',
+  // Uninstall wipes Redis (contest data) but leaves Reddit posts behind:
+  // drop broken contest husks, obsolete entry posts and duplicate welcomes.
+  let welcomeSeen = false
+  const scanSub = context.subredditName
+  if (scanSub) {
+    try {
+      const posts = await reddit
+        .getNewPosts({subredditName: scanSub, limit: 25})
+        .all()
+      for (const p of posts) {
+        if (p.authorName !== 'furryfrens') continue
+        try {
+          if (p.title.startsWith('🐾 FurryFrens installed')) {
+            if (welcomeSeen) {
+              await p.delete()
+              console.log('[install] removed duplicate welcome', p.id)
+            } else {
+              welcomeSeen = true
+            }
+            continue
           }
-        : sub === 'furryfrens'
-          ? {title: 'Daily Challenge', durationHours: 24, demoPets: 'random'}
-          : null
-    if (demoSpec && !(await redis.get(demoKey))) {
-      const created = await publishContest({
-        theme: 'All Pets',
-        ...demoSpec,
-      })
-      console.log(
-        '[demo] created contest',
-        created.contestCode,
-        created.postUrl,
-      )
-      await redis.set(demoKey, '1')
+          if (/· PAW-\d+ entry by u\//.test(p.title)) {
+            await p.delete()
+            console.log('[install] removed legacy entry post', p.id)
+            continue
+          }
+          if (/^PAW-\d+ · /.test(p.title) && !(await dbGetContest(p.id))) {
+            await p.delete()
+            console.log('[install] removed broken contest post', p.id)
+          }
+        } catch (err) {
+          console.warn('[install] could not clean', p.id, err)
+        }
+      }
+    } catch (err) {
+      console.warn('[install] cleanup scan failed:', err)
+    }
+  }
+
+  // First contest: auto-daily (default on) opens a Daily Challenge when none
+  // is live; with auto-daily off, fall back to the per-sub demo seed.
+  try {
+    const autoDaily = (await readSetting<boolean>('autoDailyContest')) ?? false
+    if (autoDaily) {
+      const r = await runAutoDaily()
+      console.log('[install]', r.message)
+    } else {
+      const open = await findOpenContestPost()
+      if (open) {
+        console.log('[install] live contest exists; skipping demo seed')
+      } else {
+        const demoKey = `demo:contest:v1:${context.subredditId}`
+        const sub = context.subredditName
+        const demoSpec: {
+          title: string
+          durationHours: number
+          demoPets: 'full' | 'random'
+        } | null =
+          sub === 'furryfrens_dev'
+            ? {
+                title: 'Weekly Floof Showdown',
+                durationHours: 168,
+                demoPets: 'random',
+              }
+            : sub === 'furryfrens'
+              ? {
+                  title: 'Daily Challenge',
+                  durationHours: 24,
+                  demoPets: 'random',
+                }
+              : null
+        if (demoSpec && !(await redis.get(demoKey))) {
+          const created = await publishContest({
+            theme: 'All Pets',
+            ...demoSpec,
+          })
+          console.log(
+            '[demo] created contest',
+            created.contestCode,
+            created.postUrl,
+          )
+          await redis.set(demoKey, '1')
+        }
+      }
     }
   } catch (err) {
-    console.warn('[demo] contest creation failed:', err)
+    console.warn('[install] contest seed failed:', err)
   }
 
   const installKey = `install:welcome:v2:${context.subredditId}`
@@ -1199,6 +1237,17 @@ async function routeAppInstall(): Promise<TriggerResponse> {
 
   const subredditName = context.subredditName
   if (!subredditName) return {}
+
+  // Reinstall: a welcome post already exists on the sub — don't duplicate it.
+  if (welcomeSeen) {
+    try {
+      await redis.set(installKey, '1')
+    } catch (err) {
+      console.warn('[install] redis set failed:', err)
+    }
+    console.log('[install] welcome already on the sub; skipping re-post')
+    return {}
+  }
 
   const contestCreation = asSettingString(
     await readSetting('contestCreation'),

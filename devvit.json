@@ -43,7 +43,7 @@
         "type": "paragraph",
         "label": "How to use FurryFrens (read first)",
         "helpText": "A guide for mods. The app does not read this text.",
-        "defaultValue": "On install, FurryFrens pins a welcome announcement with instructions. To start a contest: open the mod menu (three-dot on the subreddit or any post) and choose [FurryFrens] Create a new contest, or open any contest post and use the Podium tab -> Launch a New Contest Post. Pick a title, theme, duration (1H-7D or Until admin closes it), and pin toggle.\n\nThe settings below control posting limits, who can launch contests, post flair, auto-pinning, and the community flag threshold."
+        "defaultValue": "On install, FurryFrens posts a welcome announcement with instructions (it never pins it — pin contests via the form's pin toggle or the auto-pin setting). To start a contest: open the mod menu (three-dot on the subreddit or any post) and choose [FurryFrens] Create a new contest, or open any contest post and use the Podium tab -> Launch a New Contest Post. Pick a title, theme, duration (1H-7D or Until admin closes it), and pin toggle.\n\nThe settings below control posting limits, who can launch contests, post flair, auto-pinning, and the community flag threshold."
       },
       "posting": {
         "type": "group",
@@ -101,8 +101,8 @@
           "autoDailyContest": {
             "type": "boolean",
             "label": "Auto daily contest",
-            "helpText": "Open a new 24H Daily Challenge at midnight UTC when no contest is live. Off by default.",
-            "defaultValue": false
+            "helpText": "Open a new 24H Daily Challenge at midnight UTC when no contest is live. On by default.",
+            "defaultValue": true
           },
           "autoDailyDemo": {
             "type": "select",

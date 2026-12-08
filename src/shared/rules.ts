@@ -43,17 +43,31 @@ export function computeHotPct(stats: PetStats): number {
   return Math.round(((stats.hot + stats.boop) / total) * 100)
 }
 
-/** Builds the feed post title for an approved entry (Reddit caps titles at 300 chars). */
-export function buildEntryPostTitle(
+/**
+ * Builds the discussion comment posted under the contest post for an approved
+ * entry. The photo is a markdown LINK — Reddit's comment API rejects embedded
+ * images (`COMMENT_MEDIA_NOT_SUPPORTED`), which is why entries never embed.
+ */
+export function buildEntryComment(
   pet: {
     name: string
     species: Species
+    tagline: string
+    imageUrl: string
     ownerName: string
   },
   contestCode: string,
-): string {
-  const title = `🐾 ${pet.name} (${pet.species}) · ${contestCode} entry by u/${pet.ownerName}`
-  return title.length > 300 ? `${title.slice(0, 297)}…` : title
+): string | null {
+  const imageUrl = pet.imageUrl.trim()
+  if (!imageUrl.startsWith('https://')) return null
+  const tagline = pet.tagline.trim()
+  const lines = [
+    `### 🐾 ${pet.name} · ${pet.species} · ${contestCode}`,
+    `**u/${pet.ownerName}** entered this pet — [📷 open photo](${imageUrl})`,
+  ]
+  if (tagline) lines.push('', `*${tagline}*`)
+  lines.push('', '---', '💬 Reply here to discuss this pet!')
+  return lines.join('\n')
 }
 
 export type ImageDataInfo = {mime: string; bytes: number}

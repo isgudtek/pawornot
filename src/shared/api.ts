@@ -94,7 +94,7 @@ export type PetEntry = {
   moderation?: ModerationStatus
   moderationReason?: string
   aiVerdict?: AiVerdict | null
-  postId?: string
+  commentId?: string
 }
 
 export type PetStats = {
