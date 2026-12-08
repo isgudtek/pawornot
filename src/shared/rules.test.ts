@@ -4,6 +4,7 @@ import {
   buildEntryPostTitle,
   computeHotPct,
   computeRankScore,
+  computeSwipeQueue,
   deriveTasteSummary,
   formatCountdown,
   parseAiModerationJson,
@@ -126,5 +127,101 @@ describe('furryfrens rules', () => {
     assert.equal(catFan.topSpecies, 'Cat')
     assert.equal(catFan.hotRatePct, 90)
     assert.equal(catFan.vibeLabel, 'Unstoppable Cat Stan')
+  })
+
+  it('orders the swipe queue with reals newest-first and seeds interleaved', () => {
+    const mk = (id: string, seed: boolean, submittedAt: number) => ({
+      id,
+      seed,
+      submittedAt,
+    })
+    const cards = [
+      mk('real-3', false, 300),
+      mk('seed-b', true, 10),
+      mk('real-1', false, 100),
+      mk('seed-a', true, 20),
+      mk('real-2', false, 200),
+      mk('seed-c', true, 30),
+      mk('seed-d', true, 40),
+    ]
+
+    const q = computeSwipeQueue(cards, 'user-1', 't3_abc')
+    assert.equal(q.length, 7)
+    // same set of ids, no dupes
+    assert.deepEqual([...q].map(c => c.id).sort(), cards.map(c => c.id).sort())
+    // reals keep newest-first relative order
+    const realIds = q.filter(c => !c.seed).map(c => c.id)
+    assert.deepEqual(realIds, ['real-3', 'real-2', 'real-1'])
+    // seeds are interleaved: at least one seed before the last real
+    const lastRealIdx = q.map(c => c.seed).lastIndexOf(false)
+    assert.ok(
+      q.slice(0, lastRealIdx).some(c => c.seed),
+      'a seed should appear before the final real card',
+    )
+    // …and at least one real before the final seed (seeds not all trailing)
+    const lastSeedIdx = q.map(c => c.seed).lastIndexOf(true)
+    assert.ok(
+      lastSeedIdx < q.length - 1,
+      'seeds should not all sit at the very end',
+    )
+  })
+
+  it('keeps the swipe queue deterministic per user and different across users', () => {
+    const mk = (id: string, seed: boolean, submittedAt: number) => ({
+      id,
+      seed,
+      submittedAt,
+    })
+    const cards = [
+      mk('real-1', false, 100),
+      mk('real-2', false, 200),
+      mk('seed-1', true, 10),
+      mk('seed-2', true, 20),
+      mk('seed-3', true, 30),
+      mk('seed-4', true, 40),
+      mk('seed-5', true, 50),
+    ]
+
+    const a = computeSwipeQueue(cards, 'user-1', 't3_abc')
+    const b = computeSwipeQueue([...cards].reverse(), 'user-1', 't3_abc')
+    // identical order regardless of input array order
+    assert.deepEqual(
+      a.map(c => c.id),
+      b.map(c => c.id),
+    )
+    // same user + contest on a later call → same order (mid-deck stability)
+    const c = computeSwipeQueue(cards, 'user-1', 't3_abc')
+    assert.deepEqual(
+      a.map(x => x.id),
+      c.map(x => x.id),
+    )
+    // a different user gets a different interleaving
+    const other = computeSwipeQueue(cards, 'user-2', 't3_abc')
+    assert.notDeepEqual(
+      a.map(x => x.id),
+      other.map(x => x.id),
+    )
+    // logged-out viewers share one deterministic order
+    const anon1 = computeSwipeQueue(cards, undefined, 't3_abc')
+    const anon2 = computeSwipeQueue(cards, undefined, 't3_abc')
+    assert.deepEqual(
+      anon1.map(x => x.id),
+      anon2.map(x => x.id),
+    )
+  })
+
+  it('keeps real-only queues newest-first and handles empty input', () => {
+    const mk = (id: string, submittedAt: number) => ({
+      id,
+      seed: false,
+      submittedAt,
+    })
+    const reals = [mk('r-1', 100), mk('r-2', 300), mk('r-3', 200)]
+    const q = computeSwipeQueue(reals, 'user-1', 't3_abc')
+    assert.deepEqual(
+      q.map(c => c.id),
+      ['r-2', 'r-3', 'r-1'],
+    )
+    assert.deepEqual(computeSwipeQueue([], 'user-1', 't3_abc'), [])
   })
 })

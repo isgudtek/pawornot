@@ -65,7 +65,7 @@ async function init(root: HTMLElement): Promise<void> {
     <section class="welcome-hero">
       <div>
         <span class="welcome-kicker">🐾 FurryFrens · Welcome</span>
-        <h1>Hot or Not<br>for Pets</h1>
+        <h1>Hot or Not<br>But for Pets</h1>
         <p>Start your first pet contest in one click.</p>
       </div>
       <img class="welcome-pic" src="pets/placeholder.jpg" alt="FurryFrens birthday pup">

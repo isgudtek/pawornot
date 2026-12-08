@@ -1,6 +1,6 @@
 # FurryFrens (PAW OR NOT)
 
-A Reddit **Hot or Not for Pets** app built on `@devvit/web`. Swipe pets in the feed, enter your own pet with Reddit's native image picker, run timed pet contests, and let mods review AI-flagged entries in an admin quarantine queue.
+A Reddit **Hot or Not But for Pets** app built on `@devvit/web`. Swipe pets in the feed, enter your own pet with Reddit's native image picker, run timed pet contests, and let mods review AI-flagged entries in an admin quarantine queue.
 
 ## Features
 

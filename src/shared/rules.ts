@@ -205,3 +205,65 @@ export function deriveTasteSummary(
 export function utcDayKey(nowMs: number): string {
   return new Date(nowMs).toISOString().slice(0, 10)
 }
+
+/** FNV-1a 32-bit string hash — seeds the per-user deck shuffle. */
+function hash32(str: string): number {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+/** Deterministic float in [0, 1) from a string. */
+function hash01(str: string): number {
+  return hash32(str) / 4294967296
+}
+
+/**
+ * Builds the swipe deck order: real entries newest-first, mock/seed pets
+ * interleaved at deterministic pseudo-random slots per (user, contest).
+ *
+ * Pure and stable: the order depends only on the card set + user + contest —
+ * never on input array order or wall-clock — so re-running buildState after
+ * every vote yields the same sequence with voted cards filtered out (the
+ * client's optimistic queue.slice(1) stays in sync).
+ */
+export function computeSwipeQueue<
+  T extends {id: string; seed: boolean; submittedAt: number},
+>(cards: readonly T[], userId: string | undefined, contestId: string): T[] {
+  const reals = cards
+    .filter(c => !c.seed)
+    .sort((a, b) => b.submittedAt - a.submittedAt || a.id.localeCompare(b.id))
+  const seeds = cards
+    .filter(c => c.seed)
+    .map(c => ({
+      card: c,
+      rank: hash01(`${userId ?? 'anon'}|${contestId}|${c.id}`),
+    }))
+    .sort((a, b) => a.rank - b.rank || a.card.id.localeCompare(b.card.id))
+
+  const n = reals.length
+  const out: T[] = []
+  let si = 0
+  // Walk real slots 0..n; seeds with slot i are inserted before real i
+  // (slot n = after every real). Ranks are ascending, so slots are too.
+  for (let i = 0; i <= n; i++) {
+    let next = seeds[si]
+    while (next !== undefined && Math.floor(next.rank * (n + 1)) === i) {
+      out.push(next.card)
+      si++
+      next = seeds[si]
+    }
+    const real = reals[i]
+    if (real !== undefined) out.push(real)
+  }
+  let leftover = seeds[si]
+  while (leftover !== undefined) {
+    out.push(leftover.card)
+    si++
+    leftover = seeds[si]
+  }
+  return out
+}

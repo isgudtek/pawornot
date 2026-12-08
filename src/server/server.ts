@@ -34,6 +34,7 @@ import {
 } from '../shared/api.ts'
 import {
   buildEntryPostTitle,
+  computeSwipeQueue,
   isModDecision,
   isSpecies,
   isSpeciesFilter,
@@ -265,15 +266,13 @@ async function buildState(
       : null
 
   const filter = viewer.preferredSpecies
-  const unswiped = approvedCards.filter(c => {
+  // Order the FULL approved set first, then drop swiped/filtered cards —
+  // so voting never re-ranks the remaining deck (keeps the client's
+  // optimistic queue.slice(1) in sync with the server).
+  const queue = computeSwipeQueue(approvedCards, userId, t3).filter(c => {
     if (votesMap[c.id]) return false
     if (filter !== 'all' && c.species !== filter) return false
     return true
-  })
-
-  const queue = unswiped.sort((a, b) => {
-    if (a.seed !== b.seed) return a.seed ? 1 : -1
-    return b.submittedAt - a.submittedAt
   })
 
   const remainingMs =
@@ -998,15 +997,17 @@ async function routeAppInstall(): Promise<TriggerResponse> {
 
   const demoKey = `demo:contest:v1:${context.subredditId}`
   try {
-    if (
-      context.subredditName === 'furryfrens_dev' &&
-      !(await redis.get(demoKey))
-    ) {
+    const sub = context.subredditName
+    const demoSpec =
+      sub === 'furryfrens_dev'
+        ? {title: 'Weekly Floof Showdown', durationHours: 168, demoPets: true}
+        : sub === 'furryfrens'
+          ? {title: 'Daily Challenge', durationHours: 24, demoPets: true}
+          : null
+    if (demoSpec && !(await redis.get(demoKey))) {
       const created = await publishContest({
-        title: 'Weekly Floof Showdown',
         theme: 'All Pets',
-        durationHours: 168,
-        demoPets: true,
+        ...demoSpec,
       })
       console.log(
         '[demo] created contest',
